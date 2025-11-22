@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C4 Realty — Luxury Properties</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&family=Oxanium:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="real.css">
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">C4</div>
+    <div class="brand-text">
+      <div>C4 Realty</div>
+      <div class="tagline">Luxury Properties & Estates</div>
+    </div>
+  </div>
+  <nav>
+    <a href="#listings">Properties</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-content">
+    <h1>We Buy. We Sell. We Build.</h1>
+    <p>Your trusted partner in premium properties and estates.</p>
+    <button class="btn-main" onclick="scrollToListings()">Browse Listings</button>
+  </div>
+</section>
+
+<!-- FEATURED CAROUSEL -->
+<section class="carousel" id="carousel">
+  <div class="carousel-inner" id="carouselInner"></div>
+</section>
+
+<!-- CATEGORY FILTERS -->
+<div class="categories" id="catTabs"></div>
+
+<!-- SEARCH + SORT -->
+<section class="controls">
+  <input id="q" placeholder="Search properties (e.g. villa, apartment)" oninput="renderListings()">
+  <select id="sort" onchange="renderListings()">
+    <option value="default">Sort: Featured</option>
+    <option value="price-asc">Price: Low → High</option>
+    <option value="price-desc">Price: High → Low</option>
+  </select>
+</section>
+
+<!-- PROPERTY GRID -->
+<section id="listings" class="grid"></section>
+
+<!-- PROPERTY MODAL -->
+<div id="modalBackdrop" class="modal-backdrop">
+  <div class="modal-box" id="modalBox">
+    <button class="close-btn" onclick="closeModal()">X</button>
+    <img id="modalImg" src="" alt="">
+    <h3 id="modalTitle"></h3>
+    <p id="modalPrice"></p>
+    <button class="whatsapp-btn" id="modalWhatsapp">Contact via WhatsApp</button>
+  </div>
+</div>
+
+<footer id="about">© C4 Realty — Premium Properties</footer>
+
+<script>
+const CATEGORIES = ["Apartment","Villa","Office","Land"];
+const PROPERTIES = [
+  {id:'p1', name:'Luxury City Apartment', price:15000000, img:'https://images.pexels.com/photos/259957/pexels-photo-259957.jpeg', cat:'Apartment', featured:true},
+  {id:'p2', name:'Beachfront Villa', price:45000000, img:'https://images.pexels.com/photos/259600/pexels-photo-259600.jpeg', cat:'Villa', featured:true},
+  {id:'p3', name:'Downtown Office Space', price:25000000, img:'https://images.pexels.com/photos/373965/pexels-photo-373965.jpeg', cat:'Office', featured:false},
+  {id:'p4', name:'Green Land Plot', price:8000000, img:'https://images.pexels.com/photos/106399/pexels-photo-106399.jpeg', cat:'Land', featured:false}
+];
+
+let activeCat = "All";
+let carouselIndex = 0;
+
+function scrollToListings(){document.getElementById('listings').scrollIntoView({behavior:'smooth'});}
+
+function loadCategories(){
+  const node = document.getElementById('catTabs');
+  node.innerHTML = `<div class='cat ${activeCat==='All'?'active':''}' onclick='setCat("All")'>All</div>`;
+  CATEGORIES.forEach(c=>{
+    node.innerHTML += `<div class='cat ${activeCat===c?'active':''}' onclick='setCat("${c}")'>${c}</div>`;
+  });
+}
+function setCat(c){activeCat=c;loadCategories();renderListings();}
+
+function renderListings(){
+  const q = document.getElementById('q').value.toLowerCase();
+  const sort = document.getElementById('sort').value;
+  let arr = PROPERTIES.filter(i=> i.name.toLowerCase().includes(q) && (activeCat==="All" || i.cat===activeCat));
+  if(sort==='price-asc') arr.sort((a,b)=>a.price-b.price);
+  if(sort==='price-desc') arr.sort((a,b)=>b.price-a.price);
+  const grid = document.getElementById('listings');
+  grid.innerHTML='';
+  arr.forEach(item=>{
+    grid.innerHTML += `
+      <div class='card' onclick='openModal("${item.id}")'>
+        <img src='${item.img}' alt='${item.name}'>
+        <div class='card-title'>${item.name}</div>
+        <div class='price'>₦${item.price.toLocaleString()}</div>
+      </div>`;
+  });
+}
+
+function openModal(id){
+  const item = PROPERTIES.find(p=>p.id===id);
+  document.getElementById('modalImg').src = item.img;
+  document.getElementById('modalTitle').innerText = item.name;
+  document.getElementById('modalPrice').innerText = `Price: ₦${item.price.toLocaleString()}`;
+  document.getElementById('modalWhatsapp').onclick = function(){
+    const msg = `Hello, I am interested in: ${item.name} priced at ₦${item.price.toLocaleString()}`;
+    window.open(`https://wa.me/2348032296993?text=${encodeURIComponent(msg)}`);
+  };
+  document.getElementById('modalBackdrop').style.display='flex';
+}
+function closeModal(){document.getElementById('modalBackdrop').style.display='none';}
+
+/* CAROUSEL LOGIC */
+function loadCarousel(){
+  const featured = PROPERTIES.filter(p=>p.featured);
+  const inner = document.getElementById('carouselInner');
+  inner.innerHTML = '';
+  featured.forEach(f=>{
+    inner.innerHTML += `
+      <div class="carousel-item">
+        <img src="${f.img}" alt="${f.name}">
+        <div class="carousel-caption">${f.name} — ₦${f.price.toLocaleString()}</div>
+      </div>`;
+  });
+  setInterval(()=>{nextCarousel();},4000);
+}
+function nextCarousel(){
+  const inner = document.getElementById('carouselInner');
+  const total = inner.children.length;
+  carouselIndex = (carouselIndex+1)%total;
+  inner.style.transform = `translateX(-${carouselIndex*100}%)`;
+}
+
+loadCategories();
+renderListings();
+loadCarousel();
+</script>
+</body>
+</html>
